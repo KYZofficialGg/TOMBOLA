@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tombola di Natale Napoletana</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Font personalizzati */
+        .font-christmas { font-family: 'Mountains of Christmas', cursive; }
+        .font-serif-festive { font-family: 'Playfair Display', serif; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top center, #7f1d1d 0%, #450a0a 40%, #062c1e 100%);
+            min-height: 100vh;
+            color: #fef3c7;
+            overflow-x: hidden;
+        }
+
+        /* Canvas fiocchi di neve */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Luci di Natale superiori */
+        .lights-strand {
+            display: flex;
+            justify-content: space-around;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 40;
+            pointer-events: none;
+            overflow: hidden;
+            height: 28px;
+        }
+        .light-bulb {
+            width: 12px;
+            height: 18px;
+            border-radius: 50%;
+            margin-top: -4px;
+            position: relative;
+            animation: twinkle 1.8s infinite alternate;
+        }
+        .light-bulb::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 3px;
+            width: 6px;
+            height: 6px;
+            background: #1f2937;
+            border-radius: 2px;
+        }
+        .light-red { background: #ef4444; box-shadow: 0 0 12px 3px rgba(239, 68, 68, 0.8); animation-delay: 0s; }
+        .light-gold { background: #fbbf24; box-shadow: 0 0 12px 3px rgba(251, 191, 36, 0.8); animation-delay: 0.5s; }
+        .light-green { background: #22c55e; box-shadow: 0 0 12px 3px rgba(34, 197, 94, 0.8); animation-delay: 1s; }
+        .light-blue { background: #3b82f6; box-shadow: 0 0 12px 3px rgba(59, 130, 246, 0.8); animation-delay: 1.5s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.45; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* Effetto vetro natalizio */
+        .glass-panel {
+            background: rgba(20, 12, 12, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Animazione numero appena estratto */
+        @keyframes popGlow {
+            0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.9); }
+            50% { transform: scale(1.15); box-shadow: 0 0 22px 8px rgba(251, 191, 36, 0.7); }
+            100% { transform: scale(1); box-shadow: 0 0 14px 3px rgba(251, 191, 36, 0.5); }
+        }
+        .last-drawn {
+            animation: popGlow 0.8s ease-out, pulseGold 1.8s infinite 0.8s;
+            border: 2px solid #fef08a !important;
+            z-index: 10;
+        }
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 8px 2px rgba(251, 191, 36, 0.6); }
+            50% { box-shadow: 0 0 20px 6px rgba(251, 191, 36, 0.95); }
+        }
+
+        /* Pallina dell'estrattore */
+        .ball-sphere {
+            background: radial-gradient(circle at 30% 30%, #fef08a 0%, #f59e0b 45%, #b45309 90%);
+            box-shadow: inset -8px -10px 20px rgba(120, 53, 15, 0.6), 0 15px 35px rgba(0, 0, 0, 0.55), 0 0 25px rgba(251, 191, 36, 0.45);
+        }
+        @keyframes ballBounce {
+            0% { transform: scale(0.5) rotate(-15deg); opacity: 0.5; }
+            60% { transform: scale(1.08) rotate(5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .ball-animate {
+            animation: ballBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Segnalino cartella */
+        .token-marked {
+            position: relative;
+        }
+        .token-marked::after {
+            content: '★';
+            position: absolute;
+            inset: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, rgba(253, 224, 71, 0.92), rgba(217, 119, 6, 0.88));
+            color: #7f1d1d;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+            animation: popToken 0.2s ease-out;
+            pointer-events: none;
+        }
+        @keyframes popToken {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Toast notification */
+        @keyframes slideDown {
+            0% { transform: translate(-50%, -20px); opacity: 0; }
+            100% { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-show {
+            animation: slideDown 0.3s ease-out forwards;
+        }
+
+        /* Scrollbar elegante */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(251, 191, 36, 0.7); }
+    </style>
+</head>
+<body class="relative antialiased selection:bg-amber-400 selection:text-red-950">
+
+    <!-- Canvas per i fiocchi di neve -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Canvas per i coriandoli della Tombola -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+    <!-- Toast di notifica elegante -->
+    <div id="toast" class="fixed top-8 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-amber-400 text-red-950 font-semibold text-sm shadow-2xl border-2 border-yellow-200 whitespace-nowrap"></div>
+
+    <!-- Luci di Natale in alto -->
+    <div class="lights-strand" id="lights-strand"></div>
+
+    <!-- Container Principale -->
+    <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-16 min-h-screen flex flex-col">
+
+        <!-- BARRA SUPERIORE COMUNE -->
+        <header class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-back-lobby" onclick="goBackToLobby()" class="hidden items-center gap-2 px-3.5 py-2 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-medium text-xs sm:text-sm transition cursor-pointer shadow-lg">
+                    <span>←</span> <span>Torna alla Lobby</span>
+                </button>
+                <button id="btn-leave-group" onclick="askLeaveGroup()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-full bg-red-900/60 hover:bg-red-800/80 border border-red-400/40 text-red-100 font-medium text-xs sm:text-sm transition cursor-pointer shadow">
+                    <span>🚪</span> <span class="hidden sm:inline">Esci dal Gruppo</span>
+                </button>
+                <div class="hidden sm:flex items-center gap-2 text-amber-300 font-christmas text-2xl tracking-wide drop-shadow">
+                    <span>🎄</span> Tombola di Natale
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+                <span id="conn-status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 border border-amber-400/25 text-[11px] text-amber-100/80">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="conn-dot"></span>
+                    <span id="conn-text">Connessione...</span>
+                </span>
+                <button id="btn-toggle-music-widget" onclick="toggleMusicWidget()" class="flex items-center gap-2 px-3 py-2 rounded-full bg-red-900/70 hover:bg-red-800/80 border border-amber-400/40 text-amber-100 text-xs sm:text-sm font-medium transition cursor-pointer shadow">
+                    <span>🎵</span> <span class="hidden sm:inline">Musica</span>
+                </button>
+                <button id="btn-mute" onclick="toggleSound()" class="flex items-center gap-2 px-3 py-2 rounded-full bg-emerald-900/70 hover:bg-emerald-800/80 border border-amber-400/40 text-amber-100 text-xs sm:text-sm font-medium transition cursor-pointer shadow" title="Attiva/Disattiva suoni di estrazione">
+                    <span id="mute-icon">🔔</span> <span id="mute-label" class="hidden sm:inline">Suono ON</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- WIDGET MUSICALE YOUTUBE -->
+        <div id="music-widget" class="glass-panel rounded-2xl p-3 mb-6 transition-all duration-300">
+            <div class="flex flex-col md:flex-row items-center gap-3">
+                <div class="flex-1 w-full">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">🎶</span>
+                            <div>
+                                <h3 class="text-amber-300 font-semibold text-sm leading-tight">Radio Natalizia YouTube</h3>
+                                <p class="text-[11px] text-amber-100/70">L'audio si attiva con un clic sul video. Buon Natale!</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleMusicWidget()" class="text-amber-300/80 hover:text-amber-200 text-xs px-2 py-1 rounded bg-white/5 cursor-pointer">Nascondi</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5" id="playlist-buttons"></div>
+                </div>
+                <div class="w-full md:w-[280px] h-[158px] rounded-xl overflow-hidden border border-amber-400/40 bg-black/60 shrink-0 shadow-inner">
+                    <iframe id="yt-player" class="w-full h-full"
+                        src="https://www.youtube.com/embed/3PgNPc-iFW8?rel=0"
+                        title="Canzone di Natale"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 1. SCHERMATA ACCESSO / CREAZIONE GRUPPO (ID GRUPPO)       -->
+        <!-- ========================================================= -->
+        <section id="screen-auth" class="flex-1 flex flex-col items-center justify-center py-2 sm:py-6">
+            <div class="text-center mb-6 sm:mb-10">
+                <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-medium mb-3 shadow">
+                    <span>✨</span> Multiplayer in Tempo Reale & Smorfia Napoletana <span>✨</span>
+                </div>
+                <h1 class="font-christmas text-5xl sm:text-7xl lg:text-8xl text-amber-300 drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)] leading-none">
+                    Tombola di Natale
+                </h1>
+                <p class="font-serif-festive italic text-amber-100/90 text-base sm:text-xl mt-2">
+                    Crea un gruppo con gli amici o entra con un ID GRUPPO
+                </p>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full max-w-2xl border-2 border-amber-400/40">
+                <!-- Campo Nickname -->
+                <div class="mb-6">
+                    <label for="input-nickname" class="block text-sm font-semibold text-amber-200 mb-2">
+                        👤 Il tuo Nickname
+                    </label>
+                    <input id="input-nickname" type="text" maxlength="20" placeholder="Es. Nonna Maria, Ciro, Babbo Natale..."
+                        class="w-full px-4 py-3 rounded-2xl bg-black/45 border border-amber-400/40 text-amber-50 placeholder-amber-100/40 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-400/30 text-base" />
+                </div>
+
+                <!-- Due opzioni: Crea / Entra -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Crea nuovo gruppo -->
+                    <div class="p-5 rounded-2xl bg-red-950/60 border border-amber-400/30 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="text-2xl mb-1">🎁</div>
+                            <h2 class="font-serif-festive text-xl font-bold text-amber-300">Crea nuovo gruppo</h2>
+                            <p class="text-xs text-amber-100/75 mt-1">
+                                Genera un <strong>ID GRUPPO</strong> di 6 caratteri da condividere con amici e parenti.
+                            </p>
+                        </div>
+                        <button onclick="createGroup()" id="btn-create-group" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-yellow-400 text-red-950 font-bold text-sm sm:text-base shadow-lg transition active:scale-95 cursor-pointer">
+                            ✨ Crea Gruppo
+                        </button>
+                    </div>
+
+                    <!-- Entra in un gruppo -->
+                    <div class="p-5 rounded-2xl bg-emerald-950/55 border border-amber-400/30 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="text-2xl mb-1">🚪</div>
+                            <h2 class="font-serif-festive text-xl font-bold text-amber-300">Entra in un gruppo</h2>
+                            <p class="text-xs text-amber-100/75 mt-1 mb-3">
+                                Inserisci l'<strong>ID GRUPPO</strong> ricevuto da chi ha creato la stanza.
+                            </p>
+                            <input id="input-group-id" type="text" maxlength="6" placeholder="ES. A7K9P2"
+                                oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-amber-400/40 text-amber-200 placeholder-amber-100/35 uppercase tracking-widest font-bold text-center focus:outline-none focus:border-amber-300" />
+                        </div>
+                        <button onclick="joinGroup()" id="btn-join-group" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/50 text-white font-bold text-sm sm:text-base shadow-lg transition active:scale-95 cursor-pointer">
+                            🎄 Entra nel Gruppo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. SCHERMATA LOBBY D'ATTESA DEL GRUPPO                    -->
+        <!-- ========================================================= -->
+        <section id="screen-lobby" class="hidden flex-1">
+            <!-- Header ID Gruppo -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 mb-6 flex flex-col md:flex-row items-center justify-between gap-4 border-2 border-amber-400/40">
+                <div class="text-center md:text-left">
+                    <div class="text-xs uppercase tracking-widest text-amber-300/80 font-semibold">ID GRUPPO da condividere</div>
+                    <div class="flex items-center justify-center md:justify-start gap-3 mt-1">
+                        <span id="lobby-group-id" class="font-mono text-3xl sm:text-4xl font-bold tracking-[0.2em] text-amber-300 drop-shadow">------</span>
+                        <button onclick="copyGroupId()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-red-950 font-bold text-xs sm:text-sm transition cursor-pointer shadow">
+                            📋 Copia ID
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <span id="lobby-ready-summary" class="px-4 py-2 rounded-full bg-black/40 border border-amber-400/35 text-amber-100 text-xs sm:text-sm font-medium">
+                        Pronti: 0 / 0
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Colonna Sinistra: Scelta del mio Ruolo -->
+                <div class="lg:col-span-6 glass-panel rounded-3xl p-5 sm:p-6">
+                    <h2 class="font-christmas text-3xl text-amber-300 mb-1">Scegli il tuo ruolo</h2>
+                    <p class="text-xs text-amber-100/75 mb-5">Prima di iniziare, scegli se fare il Tabellone o quante Cartelle giocare.</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                        <!-- Opzione Tabellone -->
+                        <button id="role-btn-tabellone" onclick="selectRole('tabellone')" class="p-5 rounded-2xl border-2 text-left transition cursor-pointer bg-red-950/50 border-amber-400/30 hover:border-amber-300">
+                            <div class="text-3xl mb-2">🏛️</div>
+                            <div class="font-serif-festive text-xl font-bold text-amber-300">Faccio il Tabellone</div>
+                            <div id="tabellone-owner-hint" class="text-xs text-amber-100/75 mt-1">Estrai i numeri per tutti (max 1 giocatore).</div>
+                        </button>
+
+                        <!-- Opzione Cartelle -->
+                        <button id="role-btn-cartelle" onclick="selectRole('cartelle')" class="p-5 rounded-2xl border-2 text-left transition cursor-pointer bg-blue-950/50 border-amber-400/30 hover:border-amber-300">
+                            <div class="text-3xl mb-2">🎟️</div>
+                            <div class="font-serif-festive text-xl font-bold text-amber-300">Prendo le Cartelle</div>
+                            <div class="text-xs text-amber-100/75 mt-1">Da 1 a 12 cartelle (alternate Rossa e Blu).</div>
+                        </button>
+                    </div>
+
+                    <!-- Selettore numero cartelle (visibile se ruolo = cartelle) -->
+                    <div id="lobby-card-count-box" class="p-4 rounded-2xl bg-black/35 border border-amber-400/25 mb-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-semibold text-amber-200">Quante cartelle vuoi?</span>
+                            <span class="text-xs text-amber-100/70">1ª Rossa, 2ª Blu, 3ª Rossa...</span>
+                        </div>
+                        <div id="lobby-card-count-selector" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <!-- Bottone Sono Pronto -->
+                    <button id="btn-toggle-ready" onclick="toggleReady()" class="w-full py-3.5 px-6 rounded-2xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/60 text-white font-bold text-lg shadow-lg transition active:scale-95 cursor-pointer flex items-center justify-center gap-2">
+                        <span>✅</span> <span>Sono Pronto!</span>
+                    </button>
+
+                    <!-- Bottone Avvia Partita (visibile/attivo per l'host) -->
+                    <div id="host-start-container" class="mt-4 hidden">
+                        <button id="btn-start-game" onclick="startGame()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-yellow-400 text-red-950 font-bold text-lg shadow-xl transition active:scale-95 cursor-pointer">
+                            🚀 Avvia Partita per Tutti!
+                        </button>
+                        <p id="host-start-hint" class="text-[11px] text-amber-100/70 text-center mt-1.5">
+                            Come creatore del gruppo puoi avviare quando tutti sono pronti (o forzare l'avvio).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Colonna Destra: Lista Giocatori Live -->
+                <div class="lg:col-span-6 glass-panel rounded-3xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-christmas text-3xl text-amber-300">Giocatori nella stanza</h2>
+                        <span id="lobby-players-count" class="px-3 py-1 rounded-full bg-red-950/70 border border-amber-400/35 text-amber-200 text-xs font-bold">0</span>
+                    </div>
+                    <div id="lobby-players-list" class="flex flex-col gap-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. MODALITÀ TABELLONE + ESTRATTORE + SMORFIA              -->
+        <!-- ========================================================= -->
+        <section id="screen-tabellone" class="hidden flex-1">
+            <!-- Notifica Vincite Live sul Tabellone -->
+            <div id="tabellone-wins-bar" class="hidden glass-panel rounded-2xl p-3 mb-4 border border-amber-400/50 flex flex-wrap items-center gap-2">
+                <span class="text-xs uppercase tracking-wider text-amber-300 font-bold mr-1">🏆 Vincite Live:</span>
+                <div id="tabellone-wins-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- COLONNA SINISTRA: TABELLONE CLASSICO (1-90) -->
+                <div class="lg:col-span-7 xl:col-span-8 glass-panel rounded-3xl p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-amber-400/20">
+                        <div>
+                            <h2 class="font-christmas text-3xl sm:text-4xl text-amber-300 tracking-wide">Tabellone Napoletano</h2>
+                            <p class="text-xs text-amber-100/70">Ogni numero estratto si sincronizza subito con le cartelle del gruppo <strong id="tab-group-badge" class="text-amber-300"></strong></p>
+                        </div>
+                        <div class="px-4 py-1.5 rounded-full bg-red-950/80 border border-amber-400/40 text-amber-200 font-semibold text-sm">
+                            Estratti: <span id="extracted-count" class="text-amber-300 text-lg">0</span> / 90
+                        </div>
+                    </div>
+
+                    <div id="tabellone-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+
+                <!-- COLONNA DESTRA: ESTRATTORE AUTOMATICO & SMORFIA -->
+                <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-5">
+                    <div class="glass-panel rounded-3xl p-5 sm:p-6 text-center relative overflow-hidden">
+                        <div class="text-xs uppercase tracking-widest text-amber-300/80 font-semibold mb-3">Ultimo Numero Estratto</div>
+
+                        <div class="flex justify-center my-2">
+                            <div id="current-ball" class="ball-sphere w-32 h-32 sm:w-36 sm:h-36 rounded-full flex items-center justify-center border-4 border-amber-200/80 relative">
+                                <span id="current-number" class="font-serif-festive font-bold text-6xl sm:text-7xl text-red-950 drop-shadow-sm">—</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 p-4 rounded-2xl bg-gradient-to-b from-red-950/80 to-black/60 border border-amber-400/40 min-h-[116px] flex flex-col items-center justify-center">
+                            <div class="text-[11px] uppercase tracking-wider text-amber-400/80 font-semibold mb-1">La Smorfia Napoletana</div>
+                            <div id="smorfia-nap" class="font-serif-festive text-2xl sm:text-3xl text-amber-200 font-bold leading-snug">
+                                Pronti a giocare!
+                            </div>
+                            <div id="smorfia-ita" class="text-sm text-amber-100/75 italic mt-1">
+                                Premi "Estrai Ora" o "Avvia Auto"
+                            </div>
+                        </div>
+
+                        <div class="mt-5 flex flex-col gap-3">
+                            <button onclick="extractNumber()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-yellow-400 text-red-950 font-bold text-lg shadow-lg shadow-amber-900/40 transition active:scale-95 cursor-pointer flex items-center justify-center gap-2">
+                                <span>🎲</span> Estrai Ora
+                            </button>
+
+                            <div class="flex gap-2">
+                                <button id="btn-auto" onclick="toggleAutoExtract()" class="flex-1 py-3 px-4 rounded-2xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/50 text-white font-semibold text-sm sm:text-base transition active:scale-95 cursor-pointer flex items-center justify-center gap-2 shadow">
+                                    <span id="auto-icon">▶️</span> <span id="auto-label">Avvia Auto</span>
+                                </button>
+
+                                <select id="auto-interval" onchange="updateAutoInterval()" class="px-3 py-2 rounded-2xl bg-black/50 border border-amber-400/40 text-amber-200 text-sm font-medium focus:outline-none focus:border-amber-300 cursor-pointer" title="Intervallo estrazione automatica">
+                                    <option value="3000">3 sec</option>
+                                    <option value="5000" selected>5 sec</option>
+                                    <option value="8000">8 sec</option>
+                                    <option value="10000">10 sec</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-amber-400/20">
+                            <div class="text-xs text-amber-200/70 mb-2">Ultimi 5 numeri estratti:</div>
+                            <div id="last-5-list" class="flex items-center justify-center gap-2 min-h-[40px]">
+                                <span class="text-xs text-amber-100/40 italic">Nessuno ancora</span>
+                            </div>
+                        </div>
+
+                        <button onclick="askResetTabellone()" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-red-950/70 hover:bg-red-900 border border-red-400/40 text-red-200 text-sm font-medium transition cursor-pointer">
+                            🔄 Ricomincia Partita
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. MODALITÀ CARTELLE (LIVE CON ULTIMO NUMERO & SMORFIA)   -->
+        <!-- ========================================================= -->
+        <section id="screen-cartelle" class="hidden flex-1">
+            <!-- Banner Live Ultimo Numero Estratto + Smorfia -->
+            <div class="glass-panel rounded-3xl p-4 sm:p-5 mb-5 border-2 border-amber-400/45 flex flex-col sm:flex-row items-center gap-4">
+                <div class="ball-sphere w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center border-2 border-amber-200 shrink-0">
+                    <span id="player-last-num" class="font-serif-festive font-bold text-4xl sm:text-5xl text-red-950">—</span>
+                </div>
+                <div class="flex-1 text-center sm:text-left">
+                    <div class="text-[11px] uppercase tracking-wider text-amber-300/80 font-semibold">Ultimo numero estratto dal Tabellone</div>
+                    <div id="player-smorfia-nap" class="font-serif-festive text-2xl sm:text-3xl text-amber-200 font-bold leading-snug">In attesa del primo numero...</div>
+                    <div id="player-smorfia-ita" class="text-xs sm:text-sm text-amber-100/75 italic">Quando il tabellone estrae, lo vedrai qui!</div>
+                </div>
+                <div class="flex flex-col items-center sm:items-end gap-2 shrink-0">
+                    <div class="text-xs text-amber-200/80">Estratti: <strong id="player-extracted-count" class="text-amber-300">0</strong>/90</div>
+                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 border border-amber-400/35 cursor-pointer text-xs text-amber-100 select-none">
+                        <input type="checkbox" id="toggle-auto-mark" onchange="onToggleAutoMark()" class="accent-amber-400 w-4 h-4 cursor-pointer" />
+                        <span>Segna in automatico</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Barra controlli cartelle -->
+            <div class="glass-panel rounded-2xl p-3.5 mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <h2 class="font-christmas text-2xl sm:text-3xl text-amber-300">Le Tue Cartelle</h2>
+                    <span id="player-card-badge" class="px-2.5 py-0.5 rounded-full bg-black/40 border border-amber-400/30 text-xs text-amber-200 font-semibold">0</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="clearAllMarks()" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+                        🧹 Svuota segni
+                    </button>
+                    <button onclick="generateCards()" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/50 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shadow">
+                        🔀 Rigenera cartelle
+                    </button>
+                </div>
+            </div>
+
+            <!-- Griglia Cartelle Generate -->
+            <div id="cards-container" class="grid grid-cols-1 xl:grid-cols-2 gap-6"></div>
+        </section>
+
+    </div>
+
+    <!-- MODALE DI CONFERMA PERSONALIZZATO -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-3xl p-6 max-w-sm w-full text-center border-2 border-amber-400/60">
+            <div class="text-4xl mb-2">🎄</div>
+            <h3 id="confirm-title" class="font-serif-festive text-2xl font-bold text-amber-300 mb-2">Confermi?</h3>
+            <p id="confirm-message" class="text-sm text-amber-100/85 mb-6">Vuoi davvero procedere?</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 font-medium text-sm transition cursor-pointer">
+                    Annulla
+                </button>
+                <button id="confirm-yes-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition cursor-pointer shadow">
+                    Conferma
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE & LOGICA APPLICATIVA -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* =========================================================
+           1. CONFIGURAZIONE FIREBASE (Environment globals)
+           ========================================================= */
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let currentGroupId = null;
+        let currentGroupData = null;
+        let currentPlayers = {}; // map userId -> playerDoc
+        let myNickname = '';
+        let unsubGroup = null;
+        let unsubPlayers = null;
+        let lastKnownExtractedCount = 0;
+        let currentScreen = 'auth';
+
+        function setConnStatus(online, text) {
+            const dot = document.getElementById('conn-dot');
+            const label = document.getElementById('conn-text');
+            if (!dot || !label) return;
+            dot.className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`;
+            label.textContent = text;
+        }
+
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                setConnStatus(false, 'Firebase non config');
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                setConnStatus(true, 'Online');
+            } catch (err) {
+                console.error('Errore init Firebase:', err);
+                setConnStatus(false, 'Offline');
+                showToast('Errore di connessione a Firebase');
+            }
+        }
+
+        function getGroupDocRef(gid) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'tombola_groups', gid);
+        }
+        function getPlayersColRef(gid) {
+            return collection(db, 'artifacts', appId, 'public', 'data', `tombola_players_${gid}`);
+        }
+        function getPlayerDocRef(gid, uid) {
+            return doc(db, 'artifacts', appId, 'public', 'data', `tombola_players_${gid}`, uid);
+        }
+
+        /* =========================================================
+           2. DIZIONARIO COMPLETO SMORFIA NAPOLETANA (1 - 90)
+           ========================================================= */
+        const SMORFIA = {
+            1: ["L'Italia", "L'Italia"],
+            2: ["'A piccerella", "La bambina"],
+            3: ["'A jatta", "Il gatto"],
+            4: ["'O puorco", "Il maiale"],
+            5: ["'A mano", "La mano"],
+            6: ["Chella ca guarda 'nterra", "L'organo femminile"],
+            7: ["'O vaso", "Il vaso"],
+            8: ["'A maronna", "La Madonna"],
+            9: ["'A figliata", "La figliolanza"],
+            10: ["'E fasule", "I fagioli"],
+            11: ["'E suricille", "I topolini"],
+            12: ["'O surdato", "Il soldato"],
+            13: ["Sant'Antonio", "Sant'Antonio"],
+            14: ["'O mbriaco", "L'ubriaco"],
+            15: ["'O guaglione", "Il ragazzo"],
+            16: ["'O culo", "Il deretano"],
+            17: ["'A disgrazia", "La disgrazia"],
+            18: ["'O sanghe", "Il sangue"],
+            19: ["'A resata", "La risata"],
+            20: ["'A festa", "La festa"],
+            21: ["'A femmena annura", "La donna nuda"],
+            22: ["'O pazzo", "Il pazzo"],
+            23: ["'O scemo", "Lo scemo"],
+            24: ["'E gguardie", "Le guardie"],
+            25: ["Natale", "Il Natale"],
+            26: ["Nanninella", "Sant'Anna / La piccola Anna"],
+            27: ["'O càntero", "Il vaso da notte"],
+            28: ["'E zzizze", "Il seno"],
+            29: ["'O pate d''e ccriature", "Il padre dei bambini"],
+            30: ["'E ppalle d''o tenente", "Le palle del tenente"],
+            31: ["'O padrone 'e casa", "Il padrone di casa"],
+            32: ["'O capitone", "Il capitone"],
+            33: ["Ll'anne 'e Cristo", "Gli anni di Cristo"],
+            34: ["'A capa", "La testa"],
+            35: ["L'aucelluzzo", "L'uccellino"],
+            36: ["'E ccastagnelle", "Le nacchere"],
+            37: ["'O monaco", "Il monaco"],
+            38: ["'E mmazzate", "Le bastonate"],
+            39: ["'A fune 'nganna", "La corda al collo"],
+            40: ["'A paposcia", "L'ernia"],
+            41: ["'O curtiello", "Il coltello"],
+            42: ["'O ccafè", "Il caffè"],
+            43: ["Onna pereta fore ô barcone", "La donna al balcone"],
+            44: ["'E ccancelle", "La prigione"],
+            45: ["'O vino bbuono", "Il buon vino"],
+            46: ["'E denare", "I soldi"],
+            47: ["'O muorto", "Il morto"],
+            48: ["'O muorto che pparla", "Il morto che parla"],
+            49: ["'O piezz''e carne", "Il pezzo di carne"],
+            50: ["'O ppane", "Il pane"],
+            51: ["'O ciardino", "Il giardino"],
+            52: ["'A mamma", "La mamma"],
+            53: ["'O viecchio", "Il vecchio"],
+            54: ["'O cappiello", "Il cappello"],
+            55: ["'A museca", "La musica"],
+            56: ["'A caruta", "La caduta"],
+            57: ["'O scartellato", "Il gobbo"],
+            58: ["'O paccotto", "Il pacco / L'imbroglio"],
+            59: ["'E pile", "I peli"],
+            60: ["Se lamenta", "Si lamenta"],
+            61: ["'O cacciatore", "Il cacciatore"],
+            62: ["'O muorto acciso", "Il morto ammazzato"],
+            63: ["'A sposa", "La sposa"],
+            64: ["'A sciammerga", "La marsina / La giacca"],
+            65: ["'O chianto", "Il pianto"],
+            66: ["'E ddoie zetelle", "Le due zitelle"],
+            67: ["'O totaro int''a chitarra", "Il totano nella chitarra"],
+            68: ["'A zuppa cotta", "La zuppa cotta"],
+            69: ["Sott'e 'ncoppa", "Sottosopra"],
+            70: ["'O palazzo", "Il palazzo"],
+            71: ["L'ommo 'e merda", "L'uomo da nulla"],
+            72: ["'A maraviglia", "La meraviglia"],
+            73: ["'O spitale", "L'ospedale"],
+            74: ["'A rotta", "La grotta"],
+            75: ["Pullecenella", "Pulcinella"],
+            76: ["'A funtana", "La fontana"],
+            77: ["'E diavulille", "I diavoletti (le gambe delle donne)"],
+            78: ["'A bella figliola", "La bella ragazza"],
+            79: ["'O mariuolo", "Il ladro"],
+            80: ["'A vocca", "La bocca"],
+            81: ["'E sciure", "I fiori"],
+            82: ["'A tavula 'mbandita", "La tavola imbandita"],
+            83: ["'O maletiempo", "Il maltempo"],
+            84: ["'A chiesa", "La chiesa"],
+            85: ["L'anema d''o priatorio", "L'anima del Purgatorio"],
+            86: ["'A puteca", "La bottega"],
+            87: ["'E perucchie", "I pidocchi"],
+            88: ["'E casecavalle", "I caciocavalli"],
+            89: ["'A vecchia", "La vecchia"],
+            90: ["'A paura", "La paura"]
+        };
+
+        /* =========================================================
+           3. PLAYLIST NATALIZIA YOUTUBE
+           ========================================================= */
+        const CHRISTMAS_SONGS = [
+            { title: "Jingle Bells", id: "3PgNPc-iFW8" },
+            { title: "All I Want For Christmas", id: "aAkMkVFwAoo" },
+            { title: "Last Christmas", id: "E8gmARGvPlI" },
+            { title: "Silent Night", id: "nEH7_2c644Q" },
+            { title: "Astro del Ciel", id: "uQ3aF89tO1A" }
+        ];
+
+        function initPlaylist() {
+            const container = document.getElementById('playlist-buttons');
+            container.innerHTML = CHRISTMAS_SONGS.map((song, idx) => `
+                <button onclick="selectSong(${idx})" id="song-btn-${idx}"
+                    class="px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer border ${idx === 0 ? 'bg-amber-400 text-red-950 border-amber-300 shadow' : 'bg-white/10 hover:bg-white/20 text-amber-100 border-white/15'}">
+                    ♪ ${song.title}
+                </button>
+            `).join('');
+        }
+
+        window.selectSong = function(idx) {
+            const player = document.getElementById('yt-player');
+            player.src = `https://www.youtube.com/embed/${CHRISTMAS_SONGS[idx].id}?autoplay=1&rel=0`;
+            CHRISTMAS_SONGS.forEach((_, i) => {
+                const btn = document.getElementById(`song-btn-${i}`);
+                btn.className = i === idx
+                    ? 'px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer border bg-amber-400 text-red-950 border-amber-300 shadow'
+                    : 'px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer border bg-white/10 hover:bg-white/20 text-amber-100 border-white/15';
+            });
+        };
+
+        window.toggleMusicWidget = function() {
+            document.getElementById('music-widget').classList.toggle('hidden');
+        };
+
+        /* =========================================================
+           4. AUDIO DOLCE NATALIZIO (Web Audio API)
+           ========================================================= */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function getAudioContext() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playSweetChime() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = i === 3 ? 'triangle' : 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.09);
+                    gain.gain.setValueAtTime(0.001, now + i * 0.09);
+                    gain.gain.exponentialRampToValueAtTime(0.14 / (i * 0.35 + 1), now + i * 0.09 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 1.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + i * 0.09);
+                    osc.stop(now + i * 0.09 + 1.3);
+                });
+            } catch (e) {}
+        }
+
+        function playTokenClick() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(987.77, now);
+                osc.frequency.exponentialRampToValueAtTime(1318.51, now + 0.08);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.26);
+            } catch (e) {}
+        }
+
+        window.toggleSound = function() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('mute-icon').textContent = soundEnabled ? '🔔' : '🔕';
+            document.getElementById('mute-label').textContent = soundEnabled ? 'Suono ON' : 'Suono OFF';
+            if (soundEnabled) playTokenClick();
+        };
+
+        /* =========================================================
+           5. NAVIGAZIONE & TOAST
+           ========================================================= */
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden', 'toast-show');
+            void el.offsetWidth;
+            el.classList.add('toast-show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function showScreen(screenName) {
+            currentScreen = screenName;
+            ['auth', 'lobby', 'tabellone', 'cartelle'].forEach(s => {
+                document.getElementById(`screen-${s}`).classList.add('hidden');
+            });
+            document.getElementById(`screen-${screenName}`).classList.remove('hidden');
+
+            const backLobbyBtn = document.getElementById('btn-back-lobby');
+            const leaveBtn = document.getElementById('btn-leave-group');
+
+            if (screenName === 'auth') {
+                backLobbyBtn.classList.add('hidden'); backLobbyBtn.classList.remove('flex');
+                leaveBtn.classList.add('hidden'); leaveBtn.classList.remove('flex');
+                stopAutoExtract();
+            } else if (screenName === 'lobby') {
+                backLobbyBtn.classList.add('hidden'); backLobbyBtn.classList.remove('flex');
+                leaveBtn.classList.remove('hidden'); leaveBtn.classList.add('flex');
+                stopAutoExtract();
+            } else {
+                backLobbyBtn.classList.remove('hidden'); backLobbyBtn.classList.add('flex');
+                leaveBtn.classList.remove('hidden'); leaveBtn.classList.add('flex');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================================
+           6. GESTIONE GRUPPO & LOBBY FIREBASE
+           ========================================================= */
+        function generateGroupCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            return code;
+        }
+
+        window.createGroup = async function() {
+            if (!currentUser) { showToast('Connessione in corso, riprova tra un attimo...'); return; }
+            const nick = document.getElementById('input-nickname').value.trim();
+            if (!nick) { showToast('Inserisci il tuo Nickname!'); document.getElementById('input-nickname').focus(); return; }
+            myNickname = nick;
+
+            const gid = generateGroupCode();
+            try {
+                await setDoc(getGroupDocRef(gid), {
+                    id: gid,
+                    hostId: currentUser.uid,
+                    status: 'lobby',
+                    extractedNumbers: [],
+                    wins: [],
+                    createdAt: serverTimestamp()
+                });
+                await setDoc(getPlayerDocRef(gid, currentUser.uid), {
+                    uid: currentUser.uid,
+                    nickname: myNickname,
+                    role: 'cartelle',
+                    cardCount: 2,
+                    ready: false,
+                    joinedAt: serverTimestamp()
+                });
+                enterGroupListeners(gid);
+                showToast(`Gruppo ${gid} creato! 🎉`);
+            } catch (e) {
+                console.error(e);
+                showToast('Errore nella creazione del gruppo');
+            }
+        };
+
+        window.joinGroup = async function() {
+            if (!currentUser) { showToast('Connessione in corso, riprova tra un attimo...'); return; }
+            const nick = document.getElementById('input-nickname').value.trim();
+            const gid = document.getElementById('input-group-id').value.trim().toUpperCase();
+            if (!nick) { showToast('Inserisci il tuo Nickname!'); document.getElementById('input-nickname').focus(); return; }
+            if (gid.length !== 6) { showToast('Inserisci un ID GRUPPO valido di 6 caratteri'); document.getElementById('input-group-id').focus(); return; }
+            myNickname = nick;
+
+            try {
+                const snap = await getDoc(getGroupDocRef(gid));
+                if (!snap.exists()) {
+                    showToast(`Gruppo "${gid}" non trovato!`);
+                    return;
+                }
+                await setDoc(getPlayerDocRef(gid, currentUser.uid), {
+                    uid: currentUser.uid,
+                    nickname: myNickname,
+                    role: 'cartelle',
+                    cardCount: 2,
+                    ready: false,
+                    joinedAt: serverTimestamp()
+                });
+                enterGroupListeners(gid);
+                showToast(`Benvenuto nel gruppo ${gid}!`);
+            } catch (e) {
+                console.error(e);
+                showToast('Errore nell\'accesso al gruppo');
+            }
+        };
+
+        function enterGroupListeners(gid) {
+            if (unsubGroup) unsubGroup();
+            if (unsubPlayers) unsubPlayers();
+            currentGroupId = gid;
+            lastKnownExtractedCount = 0;
+
+            document.getElementById('lobby-group-id').textContent = gid;
+            document.getElementById('tab-group-badge').textContent = gid;
+
+            unsubGroup = onSnapshot(getGroupDocRef(gid), (docSnap) => {
+                if (!docSnap.exists()) {
+                    showToast('Il gruppo è stato chiuso.');
+                    cleanupGroup();
+                    showScreen('auth');
+                    return;
+                }
+                currentGroupData = docSnap.data();
+                const ext = Array.isArray(currentGroupData.extractedNumbers) ? currentGroupData.extractedNumbers : [];
+
+                // Suono dolce quando arriva un nuovo numero in tempo reale
+                if (currentGroupData.status === 'playing' && ext.length > lastKnownExtractedCount && currentScreen !== 'auth' && currentScreen !== 'lobby') {
+                    playSweetChime();
+                }
+                lastKnownExtractedCount = ext.length;
+
+                // Sincronizza UI tabellone e banner giocatore
+                extractedNumbers = ext;
+                updateTabelloneUI();
+                updatePlayerLiveBanner();
+                renderWinsBar(currentGroupData.wins || []);
+
+                // Auto-mark per chi ha le cartelle
+                if (autoMarkEnabled && currentScreen === 'cartelle' && ext.length > 0) {
+                    applyAutoMarks();
+                }
+
+                // Gestione transizione lobby <-> gioco
+                const me = currentPlayers[currentUser.uid];
+                if (currentGroupData.status === 'playing' && currentScreen === 'lobby') {
+                    if (me && me.role === 'tabellone') {
+                        showScreen('tabellone');
+                    } else {
+                        const count = me ? (me.cardCount || 2) : 2;
+                        if (currentCards.length !== count) {
+                            selectedCardCount = count;
+                            generateCards();
+                        }
+                        showScreen('cartelle');
+                    }
+                } else if (currentGroupData.status === 'lobby' && (currentScreen === 'tabellone' || currentScreen === 'cartelle')) {
+                    stopAutoExtract();
+                    showScreen('lobby');
+                }
+            }, (err) => console.error('onSnapshot group error:', err));
+
+            unsubPlayers = onSnapshot(getPlayersColRef(gid), (querySnap) => {
+                const map = {};
+                querySnap.forEach(d => { map[d.id] = d.data(); });
+                currentPlayers = map;
+                renderLobby();
+            }, (err) => console.error('onSnapshot players error:', err));
+
+            showScreen('lobby');
+        }
+
+        function cleanupGroup() {
+            if (unsubGroup) { unsubGroup(); unsubGroup = null; }
+            if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
+            stopAutoExtract();
+            currentGroupId = null;
+            currentGroupData = null;
+            currentPlayers = {};
+            extractedNumbers = [];
+            lastKnownExtractedCount = 0;
+        }
+
+        window.copyGroupId = function() {
+            if (!currentGroupId) return;
+            const temp = document.createElement('input');
+            temp.value = currentGroupId;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`ID "${currentGroupId}" copiato negli appunti! 📋`);
+        };
+
+        window.askLeaveGroup = function() {
+            openConfirmModal(
+                'Uscire dal gruppo?',
+                'Lascerai la stanza corrente e tornerai alla schermata iniziale.',
+                async () => {
+                    if (currentGroupId && currentUser) {
+                        try { await deleteDoc(getPlayerDocRef(currentGroupId, currentUser.uid)); } catch (e) {}
+                    }
+                    cleanupGroup();
+                    showScreen('auth');
+                }
+            );
+        };
+
+        window.goBackToLobby = async function() {
+            if (!currentGroupId || !currentGroupData) return;
+            if (currentUser.uid === currentGroupData.hostId) {
+                try {
+                    await updateDoc(getGroupDocRef(currentGroupId), { status: 'lobby' });
+                } catch (e) { console.error(e); }
+            } else {
+                showScreen('lobby');
+            }
+        };
+
+        /* =========================================================
+           7. RENDER & AZIONI DELLA LOBBY
+           ========================================================= */
+        function initLobbyCardSelector() {
+            const container = document.getElementById('lobby-card-count-selector');
+            container.innerHTML = '';
+            for (let i = 1; i <= 12; i++) {
+                const btn = document.createElement('button');
+                btn.id = `lobby-card-cnt-${i}`;
+                btn.textContent = i;
+                btn.onclick = () => setLobbyCardCount(i);
+                container.appendChild(btn);
+            }
+        }
+
+        window.selectRole = async function(role) {
+            if (!currentGroupId || !currentUser) return;
+            if (role === 'tabellone') {
+                const existing = Object.values(currentPlayers).find(p => p.role === 'tabellone' && p.uid !== currentUser.uid);
+                if (existing) {
+                    showToast(`Il Tabellone è già scelto da ${existing.nickname}!`);
+                    return;
+                }
+            }
+            try {
+                await updateDoc(getPlayerDocRef(currentGroupId, currentUser.uid), {
+                    role,
+                    ready: false
+                });
+            } catch (e) { console.error(e); }
+        };
+
+        async function setLobbyCardCount(n) {
+            if (!currentGroupId || !currentUser) return;
+            selectedCardCount = n;
+            try {
+                await updateDoc(getPlayerDocRef(currentGroupId, currentUser.uid), {
+                    role: 'cartelle',
+                    cardCount: n,
+                    ready: false
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        window.toggleReady = async function() {
+            if (!currentGroupId || !currentUser) return;
+            const me = currentPlayers[currentUser.uid];
+            if (!me) return;
+            try {
+                await updateDoc(getPlayerDocRef(currentGroupId, currentUser.uid), {
+                    ready: !me.ready
+                });
+            } catch (e) { console.error(e); }
+        };
+
+        window.startGame = async function() {
+            if (!currentGroupId || !currentGroupData || currentUser.uid !== currentGroupData.hostId) return;
+            try {
+                await updateDoc(getGroupDocRef(currentGroupId), {
+                    status: 'playing',
+                    extractedNumbers: currentGroupData.extractedNumbers || []
+                });
+            } catch (e) { console.error(e); }
+        };
+
+        function renderLobby() {
+            if (!currentUser || !currentGroupData) return;
+            const players = Object.values(currentPlayers);
+            const me = currentPlayers[currentUser.uid];
+            const tabOwner = players.find(p => p.role === 'tabellone');
+            const readyCount = players.filter(p => p.ready).length;
+
+            document.getElementById('lobby-players-count').textContent = players.length;
+            document.getElementById('lobby-ready-summary').textContent = `Pronti: ${readyCount} / ${players.length}`;
+
+            // Pulsante ruolo Tabellone
+            const tabBtn = document.getElementById('role-btn-tabellone');
+            const tabHint = document.getElementById('tabellone-owner-hint');
+            const carBtn = document.getElementById('role-btn-cartelle');
+            const cardBox = document.getElementById('lobby-card-count-box');
+
+            const tabTakenByOther = tabOwner && tabOwner.uid !== currentUser.uid;
+            if (tabTakenByOther) {
+                tabBtn.className = 'p-5 rounded-2xl border-2 text-left transition opacity-55 cursor-not-allowed bg-black/40 border-white/10';
+                tabHint.textContent = `Già occupato da ${tabOwner.nickname}`;
+            } else if (me && me.role === 'tabellone') {
+                tabBtn.className = 'p-5 rounded-2xl border-2 text-left transition cursor-pointer bg-red-800/80 border-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.35)]';
+                tabHint.textContent = 'Stai facendo il Tabellone!';
+            } else {
+                tabBtn.className = 'p-5 rounded-2xl border-2 text-left transition cursor-pointer bg-red-950/50 border-amber-400/30 hover:border-amber-300';
+                tabHint.textContent = 'Estrai i numeri per tutti (max 1 giocatore).';
+            }
+
+            if (me && me.role === 'cartelle') {
+                carBtn.className = 'p-5 rounded-2xl border-2 text-left transition cursor-pointer bg-blue-800/80 border-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.35)]';
+                cardBox.classList.remove('hidden');
+            } else {
+                carBtn.className = 'p-5 rounded-2xl border-2 text-left transition cursor-pointer bg-blue-950/50 border-amber-400/30 hover:border-amber-300';
+                cardBox.classList.add('hidden');
+            }
+
+            // Selettore 1..12 cartelle
+            const myCount = me ? (me.cardCount || 2) : 2;
+            for (let i = 1; i <= 12; i++) {
+                const b = document.getElementById(`lobby-card-cnt-${i}`);
+                if (!b) continue;
+                b.className = i === myCount
+                    ? 'w-9 h-9 rounded-xl font-bold text-sm transition cursor-pointer bg-amber-400 text-red-950 border-2 border-yellow-200 shadow-lg scale-105'
+                    : 'w-9 h-9 rounded-xl font-semibold text-sm transition cursor-pointer bg-white/10 hover:bg-white/20 text-amber-100 border border-white/15';
+            }
+
+            // Bottone Pronto
+            const readyBtn = document.getElementById('btn-toggle-ready');
+            if (me && me.ready) {
+                readyBtn.innerHTML = '<span>⏳</span> <span>Annulla Pronto</span>';
+                readyBtn.className = 'w-full py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-500 border border-amber-300/60 text-white font-bold text-lg shadow-lg transition active:scale-95 cursor-pointer flex items-center justify-center gap-2';
+            } else {
+                readyBtn.innerHTML = '<span>✅</span> <span>Sono Pronto!</span>';
+                readyBtn.className = 'w-full py-3.5 px-6 rounded-2xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/60 text-white font-bold text-lg shadow-lg transition active:scale-95 cursor-pointer flex items-center justify-center gap-2';
+            }
+
+            // Host start button
+            const hostBox = document.getElementById('host-start-container');
+            if (currentUser.uid === currentGroupData.hostId) {
+                hostBox.classList.remove('hidden');
+                const allReady = players.length > 0 && readyCount === players.length;
+                document.getElementById('host-start-hint').textContent = allReady
+                    ? 'Tutti sono pronti! Clicca per far partire la partita.'
+                    : `Pronti ${readyCount}/${players.length}. Puoi anche forzare l'avvio subito.`;
+            } else {
+                hostBox.classList.add('hidden');
+            }
+
+            // Lista giocatori
+            const listEl = document.getElementById('lobby-players-list');
+            listEl.innerHTML = players.map(p => {
+                const isHost = p.uid === currentGroupData.hostId;
+                const isMe = p.uid === currentUser.uid;
+                const roleLabel = p.role === 'tabellone'
+                    ? '🏛️ Tabellone'
+                    : `🎟️ ${p.cardCount || 2} Cartell${(p.cardCount || 2) === 1 ? 'a' : 'e'}`;
+                return `
+                    <div class="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-black/35 border ${isMe ? 'border-amber-400/60' : 'border-white/10'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-lg">${p.ready ? '✅' : '⏳'}</span>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-amber-100 text-sm truncate">
+                                    ${escapeHtml(p.nickname)}
+                                    ${isMe ? '<span class="text-[10px] text-amber-300 font-bold ml-1">(Tu)</span>' : ''}
+                                    ${isHost ? '<span class="text-[10px] bg-amber-400/20 text-amber-300 border border-amber-400/40 px-1.5 py-0.5 rounded ml-1">Host</span>' : ''}
+                                </div>
+                                <div class="text-xs text-amber-100/70">${roleLabel}</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 ${p.ready ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-500/15 text-amber-200 border border-amber-400/30'}">
+                            ${p.ready ? 'Pronto' : 'In scelta...'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+        }
+
+        /* =========================================================
+           8. LOGICA TABELLONE & ESTRATTORE (Sincronizzato Firebase)
+           ========================================================= */
+        let extractedNumbers = [];
+        let autoTimer = null;
+
+        function buildTabellone() {
+            const grid = document.getElementById('tabellone-grid');
+            grid.innerHTML = '';
+            for (let b = 0; b < 6; b++) {
+                const startDecade = Math.floor(b / 2) * 30;
+                const colOffset = (b % 2) * 5;
+                const block = document.createElement('div');
+                block.className = 'p-2 rounded-2xl bg-red-950/60 border border-amber-400/35 shadow-inner grid grid-cols-5 gap-1.5';
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 1; c <= 5; c++) {
+                        const num = startDecade + (r * 10) + colOffset + c;
+                        const cell = document.createElement('button');
+                        cell.id = `tab-num-${num}`;
+                        cell.textContent = num;
+                        cell.onclick = () => toggleManualNumber(num);
+                        cell.className = 'aspect-square rounded-xl flex items-center justify-center font-bold text-base sm:text-lg transition-all duration-300 cursor-pointer bg-amber-50/10 hover:bg-amber-400/25 text-amber-100/90 border border-amber-200/15';
+                        block.appendChild(cell);
+                    }
+                }
+                grid.appendChild(block);
+            }
+        }
+
+        function updateTabelloneUI() {
+            const lastNum = extractedNumbers.length > 0 ? extractedNumbers[extractedNumbers.length - 1] : null;
+            document.getElementById('extracted-count').textContent = extractedNumbers.length;
+
+            for (let n = 1; n <= 90; n++) {
+                const cell = document.getElementById(`tab-num-${n}`);
+                if (!cell) continue;
+                const isDrawn = extractedNumbers.includes(n);
+                cell.classList.remove('last-drawn');
+                if (isDrawn) {
+                    cell.className = 'aspect-square rounded-xl flex items-center justify-center font-bold text-base sm:text-lg transition-all duration-300 cursor-pointer bg-gradient-to-br from-red-600 to-red-800 text-amber-200 border border-amber-400 shadow-md';
+                    if (n === lastNum) cell.classList.add('last-drawn');
+                } else {
+                    cell.className = 'aspect-square rounded-xl flex items-center justify-center font-bold text-base sm:text-lg transition-all duration-300 cursor-pointer bg-amber-50/10 hover:bg-amber-400/25 text-amber-100/90 border border-amber-200/15';
+                }
+            }
+
+            const numEl = document.getElementById('current-number');
+            const ballEl = document.getElementById('current-ball');
+            const napEl = document.getElementById('smorfia-nap');
+            const itaEl = document.getElementById('smorfia-ita');
+
+            if (lastNum !== null) {
+                numEl.textContent = lastNum;
+                ballEl.classList.remove('ball-animate');
+                void ballEl.offsetWidth;
+                ballEl.classList.add('ball-animate');
+                const [nap, ita] = SMORFIA[lastNum] || ["", ""];
+                napEl.textContent = `${lastNum} - ${nap}`;
+                itaEl.textContent = ita;
+            } else {
+                numEl.textContent = '—';
+                napEl.textContent = 'Pronti a giocare!';
+                itaEl.textContent = 'Premi "Estrai Ora" o "Avvia Auto"';
+            }
+
+            const last5 = extractedNumbers.slice(-5).reverse();
+            const listEl = document.getElementById('last-5-list');
+            listEl.innerHTML = last5.length === 0
+                ? '<span class="text-xs text-amber-100/40 italic">Nessuno ancora</span>'
+                : last5.map((num, idx) => `
+                    <span class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold border ${idx === 0 ? 'bg-amber-400 text-red-950 border-yellow-200 shadow-lg scale-110' : 'bg-red-900/80 text-amber-100 border-amber-400/40'}">${num}</span>
+                `).join('');
+        }
+
+        function updatePlayerLiveBanner() {
+            const lastNum = extractedNumbers.length > 0 ? extractedNumbers[extractedNumbers.length - 1] : null;
+            document.getElementById('player-extracted-count').textContent = extractedNumbers.length;
+            const numEl = document.getElementById('player-last-num');
+            const napEl = document.getElementById('player-smorfia-nap');
+            const itaEl = document.getElementById('player-smorfia-ita');
+            if (lastNum !== null) {
+                numEl.textContent = lastNum;
+                const [nap, ita] = SMORFIA[lastNum] || ["", ""];
+                napEl.textContent = `${lastNum} - ${nap}`;
+                itaEl.textContent = ita;
+            } else {
+                numEl.textContent = '—';
+                napEl.textContent = 'In attesa del primo numero...';
+                itaEl.textContent = 'Quando il tabellone estrae, lo vedrai qui!';
+            }
+        }
+
+        function renderWinsBar(wins) {
+            const bar = document.getElementById('tabellone-wins-bar');
+            const list = document.getElementById('tabellone-wins-list');
+            if (!wins || wins.length === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+            list.innerHTML = wins.slice(-8).map(w => `
+                <span class="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-100 text-xs font-semibold">
+                    ${escapeHtml(w.prize)} — <strong>${escapeHtml(w.nickname)}</strong>
+                </span>
+            `).join('');
+        }
+
+        async function saveExtractedNumbers(newArr) {
+            if (!currentGroupId) return;
+            try {
+                await updateDoc(getGroupDocRef(currentGroupId), { extractedNumbers: newArr });
+            } catch (e) { console.error(e); }
+        }
+
+        window.extractNumber = async function() {
+            if (extractedNumbers.length >= 90) { stopAutoExtract(); return; }
+            const remaining = [];
+            for (let i = 1; i <= 90; i++) {
+                if (!extractedNumbers.includes(i)) remaining.push(i);
+            }
+            const chosen = remaining[Math.floor(Math.random() * remaining.length)];
+            const updated = [...extractedNumbers, chosen];
+            extractedNumbers = updated;
+            lastKnownExtractedCount = updated.length;
+            updateTabelloneUI();
+            playSweetChime();
+            await saveExtractedNumbers(updated);
+            if (updated.length === 90) stopAutoExtract();
+        };
+
+        window.toggleManualNumber = async function(num) {
+            let updated;
+            if (extractedNumbers.includes(num)) {
+                updated = extractedNumbers.filter(n => n !== num);
+            } else {
+                updated = [...extractedNumbers, num];
+                playSweetChime();
+            }
+            extractedNumbers = updated;
+            lastKnownExtractedCount = updated.length;
+            updateTabelloneUI();
+            await saveExtractedNumbers(updated);
+        };
+
+        window.toggleAutoExtract = function() {
+            if (autoTimer) {
+                stopAutoExtract();
+            } else {
+                if (extractedNumbers.length >= 90) return;
+                const interval = parseInt(document.getElementById('auto-interval').value, 10);
+                window.extractNumber();
+                autoTimer = setInterval(window.extractNumber, interval);
+                document.getElementById('auto-icon').textContent = '⏸️';
+                document.getElementById('auto-label').textContent = 'Pausa Auto';
+                document.getElementById('btn-auto').className = 'flex-1 py-3 px-4 rounded-2xl bg-amber-600 hover:bg-amber-500 border border-amber-300/60 text-white font-semibold text-sm sm:text-base transition active:scale-95 cursor-pointer flex items-center justify-center gap-2 shadow';
+            }
+        };
+
+        function stopAutoExtract() {
+            if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+            document.getElementById('auto-icon').textContent = '▶️';
+            document.getElementById('auto-label').textContent = 'Avvia Auto';
+            document.getElementById('btn-auto').className = 'flex-1 py-3 px-4 rounded-2xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/50 text-white font-semibold text-sm sm:text-base transition active:scale-95 cursor-pointer flex items-center justify-center gap-2 shadow';
+        }
+
+        window.updateAutoInterval = function() {
+            if (autoTimer) { stopAutoExtract(); window.toggleAutoExtract(); }
+        };
+
+        window.askResetTabellone = function() {
+            openConfirmModal(
+                'Ricominciare la partita?',
+                'Tutti i numeri estratti e le vincite verranno azzerati per tutto il gruppo.',
+                async () => {
+                    stopAutoExtract();
+                    extractedNumbers = [];
+                    lastKnownExtractedCount = 0;
+                    updateTabelloneUI();
+                    if (currentGroupId) {
+                        try {
+                            await updateDoc(getGroupDocRef(currentGroupId), { extractedNumbers: [], wins: [] });
+                        } catch (e) { console.error(e); }
+                    }
+                }
+            );
+        };
+
+        /* =========================================================
+           9. LOGICA CARTELLE (1-12, ALTERNATE ROSSE E BLU)
+           ========================================================= */
+        let selectedCardCount = 2;
+        let currentCards = [];
+        let autoMarkEnabled = false;
+
+        window.onToggleAutoMark = function() {
+            autoMarkEnabled = document.getElementById('toggle-auto-mark').checked;
+            if (autoMarkEnabled) applyAutoMarks();
+        };
+
+        function applyAutoMarks() {
+            let changed = false;
+            currentCards.forEach(card => {
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < 9; c++) {
+                        const val = card.grid[r][c];
+                        if (val !== null && extractedNumbers.includes(val) && !card.marks.has(val)) {
+                            card.marks.add(val);
+                            changed = true;
+                        }
+                    }
+                }
+            });
+            if (changed) renderCards();
+        }
+
+        function createSingleCard() {
+            const grid = Array.from({ length: 3 }, () => Array(9).fill(null));
+            const rowCounts = [0, 0, 0];
+            const colCounts = Array(9).fill(0);
+
+            for (let c = 0; c < 9; c++) {
+                const availableRows = [0, 1, 2].filter(r => rowCounts[r] < 5);
+                const r = availableRows[Math.floor(Math.random() * availableRows.length)];
+                grid[r][c] = -1;
+                rowCounts[r]++;
+                colCounts[c]++;
+            }
+
+            let placed = 9;
+            while (placed < 15) {
+                const c = Math.floor(Math.random() * 9);
+                if (colCounts[c] >= 3) continue;
+                const availableRows = [0, 1, 2].filter(r => rowCounts[r] < 5 && grid[r][c] === null);
+                if (availableRows.length === 0) continue;
+                const r = availableRows[Math.floor(Math.random() * availableRows.length)];
+                grid[r][c] = -1;
+                rowCounts[r]++;
+                colCounts[c]++;
+                placed++;
+            }
+
+            for (let c = 0; c < 9; c++) {
+                const min = c === 0 ? 1 : c * 10;
+                const max = c === 8 ? 90 : c * 10 + 9;
+                const pool = [];
+                for (let n = min; n <= max; n++) pool.push(n);
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+                const chosen = pool.slice(0, colCounts[c]).sort((a, b) => a - b);
+                let idx = 0;
+                for (let r = 0; r < 3; r++) {
+                    if (grid[r][c] === -1) grid[r][c] = chosen[idx++];
+                }
+            }
+
+            return { grid, marks: new Set(), reportedPrizes: new Set() };
+        }
+
+        window.generateCards = function() {
+            currentCards = [];
+            for (let i = 0; i < selectedCardCount; i++) currentCards.push(createSingleCard());
+            document.getElementById('player-card-badge').textContent = selectedCardCount;
+            if (autoMarkEnabled) applyAutoMarks();
+            renderCards();
+        };
+
+        function evaluateCardPrize(card) {
+            let maxInRow = 0;
+            let totalMarked = 0;
+            for (let r = 0; r < 3; r++) {
+                let rowMarked = 0;
+                for (let c = 0; c < 9; c++) {
+                    const val = card.grid[r][c];
+                    if (val !== null && card.marks.has(val)) {
+                        rowMarked++;
+                        totalMarked++;
+                    }
+                }
+                if (rowMarked > maxInRow) maxInRow = rowMarked;
+            }
+            if (totalMarked === 15) return { key: 'TOMBOLA', label: 'TOMBOLA! 🎉', style: 'bg-amber-400 text-red-950 animate-pulse' };
+            if (maxInRow === 5) return { key: 'Cinquina', label: 'Cinquina!', style: 'bg-yellow-500 text-red-950' };
+            if (maxInRow === 4) return { key: 'Quaterna', label: 'Quaterna!', style: 'bg-emerald-500 text-white' };
+            if (maxInRow === 3) return { key: 'Terno', label: 'Terno!', style: 'bg-sky-500 text-white' };
+            if (maxInRow === 2) return { key: 'Ambo', label: 'Ambo!', style: 'bg-amber-600 text-white' };
+            return null;
+        }
+
+        async function reportWinToGroup(prizeKey) {
+            if (!currentGroupId || !currentGroupData || !myNickname) return;
+            const wins = Array.isArray(currentGroupData.wins) ? [...currentGroupData.wins] : [];
+            const already = wins.some(w => w.uid === currentUser.uid && w.prize === prizeKey);
+            if (already) return;
+            wins.push({ uid: currentUser.uid, nickname: myNickname, prize: prizeKey });
+            try {
+                await updateDoc(getGroupDocRef(currentGroupId), { wins });
+            } catch (e) { console.error(e); }
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+
+            currentCards.forEach((card, idx) => {
+                const isRed = idx % 2 === 0;
+                const theme = isRed ? {
+                    bg: 'bg-gradient-to-br from-red-900 via-red-800 to-red-950 border-red-400/70',
+                    badge: 'bg-red-950/70 text-red-200 border-red-400/50',
+                    cellEmpty: 'bg-red-950/40 border-red-400/15',
+                    cellNum: 'bg-amber-50 hover:bg-amber-100 text-red-950 border-amber-300/70'
+                } : {
+                    bg: 'bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-950 border-blue-400/70',
+                    badge: 'bg-blue-950/70 text-blue-200 border-blue-400/50',
+                    cellEmpty: 'bg-blue-950/40 border-blue-400/15',
+                    cellNum: 'bg-sky-50 hover:bg-sky-100 text-blue-950 border-sky-300/70'
+                };
+
+                const prize = evaluateCardPrize(card);
+                if (prize && !card.reportedPrizes.has(prize.key)) {
+                    card.reportedPrizes.add(prize.key);
+                    reportWinToGroup(prize.key);
+                    if (prize.key === 'TOMBOLA') launchConfetti();
+                }
+
+                const cardEl = document.createElement('div');
+                cardEl.className = `${theme.bg} rounded-3xl p-4 sm:p-5 border-2 shadow-xl`;
+
+                let html = `
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="font-christmas text-2xl sm:text-3xl text-amber-300">Cartella #${idx + 1}</span>
+                            <span class="text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${theme.badge}">
+                                ${isRed ? 'Rossa' : 'Blu'}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${prize ? `<span class="px-3 py-1 rounded-full text-xs font-bold shadow ${prize.style}">${prize.label}</span>` : ''}
+                            <span class="text-xs text-amber-100/70 font-medium">${card.marks.size}/15</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-9 gap-1 sm:gap-1.5">
+                `;
+
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < 9; c++) {
+                        const val = card.grid[r][c];
+                        if (val === null) {
+                            html += `<div class="aspect-square rounded-lg border ${theme.cellEmpty} flex items-center justify-center text-white/10 text-xs">❄</div>`;
+                        } else {
+                            const marked = card.marks.has(val);
+                            html += `
+                                <button onclick="toggleCardMark(${idx}, ${val})"
+                                    class="aspect-square rounded-lg border font-bold text-sm sm:text-lg flex items-center justify-center transition active:scale-90 cursor-pointer shadow-sm ${theme.cellNum} ${marked ? 'token-marked' : ''}">
+                                    ${val}
+                                </button>
+                            `;
+                        }
+                    }
+                }
+                html += `</div>`;
+                cardEl.innerHTML = html;
+                container.appendChild(cardEl);
+            });
+        }
+
+        window.toggleCardMark = function(cardIdx, num) {
+            const card = currentCards[cardIdx];
+            if (!card) return;
+            if (card.marks.has(num)) {
+                card.marks.delete(num);
+            } else {
+                card.marks.add(num);
+                playTokenClick();
+            }
+            renderCards();
+        };
+
+        window.clearAllMarks = function() {
+            currentCards.forEach(c => { c.marks.clear(); c.reportedPrizes.clear(); });
+            renderCards();
+        };
+
+        /* =========================================================
+           10. MODALE DI CONFERMA
+           ========================================================= */
+        let confirmCallback = null;
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.closeConfirmModal = function() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        };
+
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            window.closeConfirmModal();
+        });
+
+        /* =========================================================
+           11. EFFETTI VISIVI: LUCI, NEVE E CORIANDOLI
+           ========================================================= */
+        function initLights() {
+            const strand = document.getElementById('lights-strand');
+            const colors = ['light-red', 'light-gold', 'light-green', 'light-blue'];
+            const count = Math.floor(window.innerWidth / 48) + 2;
+            strand.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const bulb = document.createElement('div');
+                bulb.className = `light-bulb ${colors[i % colors.length]}`;
+                strand.appendChild(bulb);
+            }
+        }
+
+        function initSnow() {
+            const canvas = document.getElementById('snow-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+            window.addEventListener('resize', () => { resize(); initLights(); });
+            resize();
+
+            const flakes = Array.from({ length: 65 }, () => ({
+                x: Math.random() * width, y: Math.random() * height,
+                r: Math.random() * 2.8 + 1, speed: Math.random() * 0.9 + 0.3,
+                drift: Math.random() * 0.5 - 0.25, alpha: Math.random() * 0.6 + 0.3
+            }));
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                flakes.forEach(f => {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+                    ctx.fill();
+                    f.y += f.speed; f.x += f.drift;
+                    if (f.y > height) { f.y = -5; f.x = Math.random() * width; }
+                    if (f.x > width) f.x = 0;
+                    if (f.x < 0) f.x = width;
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.classList.remove('hidden');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#fbbf24', '#ef4444', '#22c55e', '#3b82f6', '#ffffff'];
+            const pieces = Array.from({ length: 120 }, () => ({
+                x: Math.random() * canvas.width, y: -20 - Math.random() * 200,
+                w: Math.random() * 10 + 5, h: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 4 + 2, vx: Math.random() * 2 - 1, angle: Math.random() * 360
+            }));
+            let frames = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.vy; p.x += p.vx; p.angle += 4;
+                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle * Math.PI / 180);
+                    ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frames++;
+                if (frames < 180) requestAnimationFrame(animate);
+                else canvas.classList.add('hidden');
+            }
+            animate();
+        }
+
+        /* =========================================================
+           12. AVVIO INIZIALE
+           ========================================================= */
+        window.onload = async function () {
+            initLights();
+            initSnow();
+            initPlaylist();
+            buildTabellone();
+            initLobbyCardSelector();
+            await initFirebase();
+        };
+    </script>
+    <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyAAkCpdZ2vHLTwuMlJ7bwQe_MqTALTG2hw",
+    authDomain: "tombola-16f2f.firebaseapp.com",
+    projectId: "tombola-16f2f",
+    storageBucket: "tombola-16f2f.firebasestorage.app",
+    messagingSenderId: "443057951756",
+    appId: "1:443057951756:web:fc1f21344f37310fb28a29",
+    measurementId: "G-DM7XVC5W84"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</body>
+</html>
