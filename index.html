@@ -1097,6 +1097,9 @@
                 updateTabelloneUI();
                 updatePlayerLiveBanner();
                 renderWinsBar(currentGroupData.wins || []);
+                if (currentGroupData.status === 'lobby') {
+                    syncLobbyCountdown(Object.values(currentPlayers));
+                }
 
                 // Auto-mark per chi ha le cartelle (anche se non sei ancora su screen-cartelle)
                 if (autoMarkEnabled && ext.length > 0) {
@@ -1960,4 +1963,5 @@
         });
     </script>
 </body>
+
 </html>
