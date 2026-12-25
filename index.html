@@ -693,7 +693,7 @@
     <script type="module">
         import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {getAuth, signInAnonymously, signInWithCustomToken} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, serverTimestamp} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import {getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, serverTimestamp, writeBatch} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         /* =========================================================
            1. CONFIGURAZIONE FIREBASE (Environment globals)
@@ -1015,7 +1015,13 @@
 
             const gid = generateGroupCode();
             try {
-                await setDoc(getGroupDocRef(gid), {
+                const batch = writeBatch(db);
+
+                batch.set(doc(db, 'artifacts', appId, 'public', 'data', 'rate_limits', currentUser.uid), {
+                    lastCreatedAt: serverTimestamp()
+                });
+
+                batch.set(getGroupDocRef(gid), {
                     id: gid,
                     hostId: currentUser.uid,
                     status: 'lobby',
@@ -1023,7 +1029,8 @@
                     wins: [],
                     createdAt: serverTimestamp()
                 });
-                await setDoc(getPlayerDocRef(gid, currentUser.uid), {
+
+                batch.set(getPlayerDocRef(gid, currentUser.uid), {
                     uid: currentUser.uid,
                     nickname: myNickname,
                     role: 'cartelle',
@@ -1031,11 +1038,15 @@
                     ready: false,
                     joinedAt: serverTimestamp()
                 });
+
+                await batch.commit();
                 enterGroupListeners(gid);
                 showToast(`Gruppo ${gid} creato! 🎉`);
             } catch (e) {
                 console.error(e);
-                showToast('Errore nella creazione del gruppo');
+                showToast(e?.code === 'permission-denied'
+                    ? 'Aspetta 30 secondi prima di creare un altro gruppo!'
+                    : 'Errore nella creazione del gruppo');
             }
         };
 
@@ -1963,5 +1974,4 @@
         });
     </script>
 </body>
-
 </html>
